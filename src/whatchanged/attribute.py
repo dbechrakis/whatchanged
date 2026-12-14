@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 from whatchanged.cube import Cube
@@ -19,7 +20,7 @@ TOP_K = 3
 NO_CHANGE = 1e-12
 
 
-def js_surprise(forecast: np.ndarray, actual: np.ndarray) -> np.ndarray:
+def js_surprise(forecast: npt.NDArray[Any], actual: npt.NDArray[Any]) -> npt.NDArray[Any]:
     """The Jensen-Shannon term of each element (equations 5 to 7 of the paper), base 2."""
     total_f, total_a = float(forecast.sum()), float(actual.sum())
     p = forecast / total_f if total_f != 0 else np.zeros_like(forecast)
@@ -31,15 +32,15 @@ def js_surprise(forecast: np.ndarray, actual: np.ndarray) -> np.ndarray:
     return np.asarray(0.5 * (left + right), dtype=float)
 
 
-def additive_power(forecast: np.ndarray, actual: np.ndarray) -> np.ndarray:
+def additive_power(forecast: npt.NDArray[Any], actual: npt.NDArray[Any]) -> npt.NDArray[Any]:
     """Equation 4: each element's change over the total change."""
     change = float(actual.sum() - forecast.sum())
     return np.asarray((actual - forecast) / change, dtype=float)
 
 
 def ratio_power(
-    f1: np.ndarray, a1: np.ndarray, f2: np.ndarray, a2: np.ndarray
-) -> np.ndarray | None:
+    f1: npt.NDArray[Any], a1: npt.NDArray[Any], f2: npt.NDArray[Any], a2: npt.NDArray[Any]
+) -> npt.NDArray[Any] | None:
     """Equation 8, normalised to sum to one. Returns None when the raw values sum to zero."""
     total_f1, total_f2 = float(f1.sum()), float(f2.sum())
     denominator = total_f2 * (total_f2 + a2 - f2)

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 from whatchanged.metrics import Ratio
@@ -38,16 +39,16 @@ class Planted:
     unit: str = "unit"
 
 
-def _zipf(n: int) -> np.ndarray:
+def _zipf(n: int) -> npt.NDArray[Any]:
     weights = 1.0 / np.arange(1, n + 1)
     return np.asarray(weights / weights.sum())
 
 
 def _side(
     rng: np.random.Generator,
-    probabilities: list[np.ndarray],
+    probabilities: list[npt.NDArray[Any]],
     names: list[list[str]],
-    offsets: np.ndarray,
+    offsets: npt.NDArray[Any],
     rows: int,
     noise_sd: float,
     side: str,
@@ -68,7 +69,7 @@ def _side(
     return frame
 
 
-def _mask(table: pd.DataFrame, conditions: tuple[tuple[str, str], ...]) -> np.ndarray:
+def _mask(table: pd.DataFrame, conditions: tuple[tuple[str, str], ...]) -> npt.NDArray[Any]:
     mask = np.ones(len(table), dtype=bool)
     for column, value in conditions:
         mask &= (table[column] == value).to_numpy()
