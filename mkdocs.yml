@@ -17,6 +17,5 @@ plugins:
         python:
           paths: [src]
 exclude_docs: |
-  plan.md
   benchmark-plan.md
   adtributor-notes.md
