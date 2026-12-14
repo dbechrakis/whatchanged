@@ -3,8 +3,10 @@
 A Python package that says which segment explains a change in a metric. Point it at a table with two sides, such as two months, two regions or the two arms of a test. It tells you where the change sits, how sure the answer is, and which kind of answer you are reading.
 
 ```bash
-pip install whatchanged
+pip install git+https://github.com/dbechrakis/whatchanged
 ```
+
+Not on PyPI yet, so it installs straight from this repository.
 
 ## Five-minute start
 
@@ -76,7 +78,7 @@ What to do with this. Treat `explain` as a pointer to look at, not a finding. Re
 
 ## DuckDB
 
-`pip install whatchanged[duckdb]` lets you pass a connection and a table name. The aggregation runs in SQL and only the cells come back. Identifiers are quoted and values are passed as parameters.
+`pip install "whatchanged[duckdb] @ git+https://github.com/dbechrakis/whatchanged"` lets you pass a connection and a table name. The aggregation runs in SQL and only the cells come back. Identifiers are quoted and values are passed as parameters.
 
 ```python
 result = wc.compare(
@@ -92,4 +94,4 @@ The decomposition generalises the mix and rate accounting of [`superstore-shippi
 
 `riskloc` collects several research algorithms as scripts and is not an installable library. PyRCA is a library built for causal graphs of service metrics and not for the dimensions of a business table. `whatchanged` is narrower. It works on a table, labels each answer, and publishes where it fails.
 
-MIT licence.
+Built by [Dimitris Bechrakis](https://github.com/dbechrakis) · MIT licence.
