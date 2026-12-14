@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 from whatchanged.errors import WhatChangedError
@@ -21,7 +22,7 @@ def _mask(df: pd.DataFrame, conditions: tuple[tuple[str, Any], ...]) -> pd.Serie
     return mask
 
 
-def _parts(df: pd.DataFrame, metric: Metric) -> tuple[np.ndarray, np.ndarray]:
+def _parts(df: pd.DataFrame, metric: Metric) -> tuple[npt.NDArray[Any], npt.NDArray[Any]]:
     num = df[metric.numerator].to_numpy(dtype=float)
     if isinstance(metric, Sum):
         return num, np.zeros(len(df))
@@ -72,7 +73,7 @@ def segment_contribution(
 
 def _unit_matrix(
     rows: pd.DataFrame, metric: Metric, unit: str | None, segments: list[Segment]
-) -> np.ndarray:
+) -> npt.NDArray[Any]:
     num, den = _parts(rows, metric)
     columns = [num, den]
     for seg in segments:
@@ -81,10 +82,12 @@ def _unit_matrix(
     frame = pd.DataFrame(np.column_stack(columns))
     if unit is None:
         return frame.to_numpy()
-    return frame.groupby(rows[unit].to_numpy(), sort=False).sum().to_numpy()
+    return frame.groupby(pd.Index(rows[unit].to_numpy()), sort=False).sum().to_numpy()
 
 
-def _bootstrap_sums(matrix: np.ndarray, n_boot: int, rng: np.random.Generator) -> np.ndarray:
+def _bootstrap_sums(
+    matrix: npt.NDArray[Any], n_boot: int, rng: np.random.Generator
+) -> npt.NDArray[Any]:
     n_units = matrix.shape[0]
     out = np.empty((n_boot, matrix.shape[1]))
     done = 0

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from itertools import combinations
 from math import factorial
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 from whatchanged.cube import Cube
@@ -170,7 +171,7 @@ def decompose(cube: Cube, by: list[str], missing: Missing = "error") -> Decompos
     cur_value = float(leaves["num_cur"].sum()) / d1_total
 
     keep = leaves[both].reset_index(drop=True)
-    shares: list[tuple[np.ndarray, np.ndarray]] = []
+    shares: list[tuple[npt.NDArray[Any], npt.NDArray[Any]]] = []
     for level in range(1, len(by) + 1):
         node = by[:level]
         parent = by[: level - 1]
@@ -187,7 +188,7 @@ def decompose(cube: Cube, by: list[str], missing: Missing = "error") -> Decompos
     rate1 = (keep["num_cur"] / keep["den_cur"]).to_numpy(dtype=float)
     factors = [*shares, (rate0, rate1)]
 
-    def value(switched: frozenset[int]) -> np.ndarray:
+    def value(switched: frozenset[int]) -> npt.NDArray[Any]:
         out = np.ones(len(keep))
         for i, (a, b) in enumerate(factors):
             out = out * (b if i in switched else a)
@@ -196,9 +197,9 @@ def decompose(cube: Cube, by: list[str], missing: Missing = "error") -> Decompos
     weights = _shapley_weights(n_factors)
     contributions = np.zeros((n_factors, len(keep)))
     everything = list(range(n_factors))
-    cache: dict[frozenset[int], np.ndarray] = {}
+    cache: dict[frozenset[int], npt.NDArray[Any]] = {}
 
-    def cached(s: frozenset[int]) -> np.ndarray:
+    def cached(s: frozenset[int]) -> npt.NDArray[Any]:
         if s not in cache:
             cache[s] = value(s)
         return cache[s]

@@ -35,11 +35,8 @@ def test_null_moves_nothing_and_is_deterministic():
 def test_in_mix_shift_every_elements_own_rate_is_unchanged_and_the_total_falls():
     p = planted("mix_shift", seed=1, effect=0.10, rows=400000, noise="low")
     table = p.table
-    rates = (
-        table.groupby(["side", "d0"])
-        .apply(lambda g: g["profit"].sum() / g["sales"].sum(), include_groups=False)
-        .unstack(0)
-    )
+    sums = table.groupby(["side", "d0"])[["profit", "sales"]].sum()
+    rates = (sums["profit"] / sums["sales"]).unstack(0)
     assert (rates["b"] - rates["a"]).abs().max() < 0.01
     assert overall(p, "b") / overall(p, "a") - 1 == pytest.approx(-0.10, abs=0.02)
     assert len(p.planted) == 2
