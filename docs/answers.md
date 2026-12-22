@@ -12,7 +12,11 @@ Every result has a `kind`. The package never blurs them.
 
 ## statistical
 
-`noise`. A bootstrap over units gives each named segment an interval, and a segment whose interval contains zero is flagged as within sampling noise. With earlier period pairs it also ranks the current contribution among them. It checks sampling noise only. It does not check seasonality, data errors or changes in definitions.
+`noise`. A bootstrap over units gives each named segment an interval, and a segment whose interval contains zero is flagged as within sampling noise. The search picks segments for being large, so when `noise` checks what the search named, its intervals are widened to hold for every element of every dimension at once. Segments you pass yourself are taken as chosen before looking. Set `searched=True` if you picked them from the same data.
+
+`gap_to_rest` compares a segment's current value with the value it would have had by changing in the same proportion as the rest. If `moves_with_rest` is true, the data do not show that the change is special to the segment. It does not see a shift in the mix, only a change in the segment's own value.
+
+With earlier period pairs it also ranks the current contribution among them. It checks sampling noise only. It does not check seasonality, data errors or changes in definitions.
 
 ## The summary
 
