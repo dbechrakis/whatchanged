@@ -1,5 +1,7 @@
 # whatchanged
 
+[![CI](https://github.com/dbechrakis/whatchanged/actions/workflows/ci.yml/badge.svg)](https://github.com/dbechrakis/whatchanged/actions/workflows/ci.yml)
+
 A Python package that says which segment explains a change in a metric. Point it at a table with two sides, such as two months, two regions or the two arms of a test. It tells you where the change sits, how sure the answer is, and which kind of answer you are reading.
 
 ```bash
