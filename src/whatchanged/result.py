@@ -12,7 +12,8 @@ Kind = Literal["exact", "heuristic", "statistical"]
 
 def _clean(value: Any) -> Any:
     if isinstance(value, pd.DataFrame):
-        return value.to_dict(orient="records")
+        records = value.to_dict(orient="records")
+        return [{k: None if v != v else v for k, v in row.items()} for row in records]
     if isinstance(value, tuple):
         return [_clean(v) for v in value]
     if isinstance(value, dict):

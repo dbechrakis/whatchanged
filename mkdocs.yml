@@ -18,4 +18,5 @@ plugins:
           paths: [src]
 exclude_docs: |
   benchmark-plan.md
+  benchmark-plan-2.md
   adtributor-notes.md
