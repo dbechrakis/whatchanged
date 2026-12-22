@@ -5,7 +5,7 @@ Point it at a table with two sides and ask what changed. It tells you where the 
 ## Five-minute start
 
 ```bash
-pip install whatchanged
+pip install git+https://github.com/dbechrakis/whatchanged
 ```
 
 ```python

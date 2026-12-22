@@ -88,10 +88,15 @@ class Comparison:
         level: float = 0.95,
         seed: int = 0,
         method: str = "single",
+        searched: bool | None = None,
     ) -> NoiseCheck:
         """Bootstrap intervals over units, and the rank among earlier period pairs when given.
 
-        Without ``segments`` the segments named by ``explain`` are checked."""
+        Without ``segments`` the segments named by ``explain`` are checked. They were picked for
+        being large, so their intervals are widened to hold for every element of every dimension.
+        Segments you pass are taken as chosen before looking. Set ``searched=True`` when they
+        were picked from the same data, for example by ``explain``."""
+        corrected = segments is None if searched is None else searched
         chosen = segments if segments is not None else list(self.explain(method=method).segments)
         return noise_check(
             self._rows(unit),
@@ -105,6 +110,7 @@ class Comparison:
             level,
             seed,
             history,
+            self.dimensions if corrected else None,
         )
 
     def summary(self) -> str:
