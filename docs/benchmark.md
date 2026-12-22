@@ -11,4 +11,6 @@ The plan was fixed before the first run and the run was made once. The tables ar
 | B5 | failed |
 | B6 | passed |
 
-The README has the numbers and what each failure means. The full table is in `benchmarks/results.json`.
+A second benchmark covers the correction that followed the failure of B5. Its plan was committed before its single run on new seeds. C1, C2 and C3 passed. The results above were not changed.
+
+The README has the numbers and what each failure means. The full table is in `benchmarks/results.json`, and the second one in `benchmarks/search_noise.json`.
