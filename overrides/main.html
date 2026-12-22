@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title if page and page.title and not page.is_homepage else 'whatchanged: which segment explains a change in a metric' }}">
+  <meta property="og:description" content="{{ config.site_description }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ config.site_url }}preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
