@@ -1,8 +1,10 @@
 site_name: whatchanged
 site_description: Which segment explains a change in a metric.
 repo_url: https://github.com/dbechrakis/whatchanged
+site_url: https://dbechrakis.github.io/whatchanged/
 theme:
   name: material
+  custom_dir: overrides
 nav:
   - Start: index.md
   - The three kinds of answer: answers.md
