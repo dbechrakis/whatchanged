@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from itertools import combinations
 from typing import Any
 
 import numpy as np
@@ -13,6 +15,7 @@ from whatchanged.metrics import Metric, Sum
 from whatchanged.result import NoiseCheck, Segment
 
 BOOTSTRAP_CHUNK = 200
+MIN_UNITS = 10  # a segment with fewer units on a side is too small to compare with the rest
 
 
 def _mask(df: pd.DataFrame, conditions: tuple[tuple[str, Any], ...]) -> pd.Series:
@@ -100,6 +103,109 @@ def _bootstrap_sums(
     return out
 
 
+@dataclass(frozen=True)
+class _Family:
+    """Every element that a search could have named, with bootstrap draws of its statistics."""
+
+    index: dict[tuple[tuple[str, Any], ...], int]
+    contribution: npt.NDArray[Any]
+    contribution_draws: npt.NDArray[Any]
+    gap: npt.NDArray[Any]
+    gap_draws: npt.NDArray[Any]
+
+
+def _gap(metric: Metric, n0: Any, d0: Any, n1: Any, d1: Any, sums: list[Any]) -> Any:
+    """The segment's current value minus the value it would have had by changing like the rest."""
+    n0s, d0s, n1s, d1s = sums
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if metric.additive:
+            return n1s - n0s * (n1 - n1s) / (n0 - n0s)
+        growth = ((n1 - n1s) / (d1 - d1s)) / ((n0 - n0s) / (d0 - d0s))
+        return n1s / d1s - n0s / d0s * growth
+
+
+def _family(
+    df: pd.DataFrame,
+    metric: Metric,
+    split: str,
+    sides: tuple[Any, Any],
+    groups: list[tuple[str, ...]],
+    unit: str | None,
+    n_boot: int,
+    rng: np.random.Generator,
+) -> _Family:
+    """Bootstrap every combination of values of the dimensions in ``groups`` at once."""
+    inside = df[split].isin(sides)
+    if unit is not None:
+        inside &= df[unit].notna()  # a row without a unit cannot be resampled
+    rows = df[inside].reset_index(drop=True)
+    index: dict[tuple[tuple[str, Any], ...], int] = {}
+    codes = []
+    for group in groups:
+        code = rows.groupby(list(group), observed=True, sort=False).ngroup().to_numpy()
+        firsts = pd.Series(np.arange(len(rows)))[code >= 0].groupby(code[code >= 0]).first()
+        offset = len(index)
+        for values in rows.loc[firsts.to_numpy(), list(group)].itertuples(index=False, name=None):
+            index[tuple(sorted(zip(group, values, strict=True), key=lambda c: c[0]))] = len(index)
+        codes.append(np.where(code >= 0, code + offset, -1))
+    size = len(index)
+    points: list[Any] = []
+    draws: list[Any] = []
+    enough = np.ones(size, dtype=bool)
+    for value in sides:
+        here = (rows[split] == value).to_numpy()
+        num, den = _parts(rows[here], metric)
+        units = np.arange(here.sum()) if unit is None else pd.factorize(rows.loc[here, unit])[0]
+        n_units = int(units.max()) + 1
+        element = np.concatenate([c[here] for c in codes])
+        keep = element >= 0
+        owner = np.tile(units, len(codes))[keep]
+        element = element[keep]
+        num_long, den_long = np.tile(num, len(codes))[keep], np.tile(den, len(codes))[keep]
+        pairs = np.unique(owner.astype(np.int64) * size + element)
+        enough &= np.bincount(pairs % size, minlength=size) >= MIN_UNITS
+        totals = np.empty((n_boot + 1, 2))
+        parts = np.empty((n_boot + 1, 2, size))
+        probabilities = np.full(n_units, 1.0 / n_units)
+        count: npt.NDArray[Any]
+        for b in range(n_boot + 1):
+            if b == 0:  # the first row is the data itself
+                count = np.ones(n_units)
+            else:
+                count = rng.multinomial(n_units, probabilities).astype(float)
+            weight, weight_long = count[units], count[owner]
+            totals[b] = weight @ num, weight @ den
+            parts[b, 0] = np.bincount(element, weight_long * num_long, minlength=size)
+            parts[b, 1] = np.bincount(element, weight_long * den_long, minlength=size)
+        points.append(totals)
+        draws.append(parts)
+    n0, d0 = points[0][:, :1], points[0][:, 1:]
+    n1, d1 = points[1][:, :1], points[1][:, 1:]
+    sums = [draws[0][:, 0], draws[0][:, 1], draws[1][:, 0], draws[1][:, 1]]
+    moved = np.asarray(contribution(metric, n0, d0, n1, d1, *sums), dtype=float)
+    gap = np.asarray(_gap(metric, n0, d0, n1, d1, sums), dtype=float)
+    gap[:, ~enough] = np.nan
+    return _Family(index, moved[0], moved[1:], gap[0], gap[1:])
+
+
+def _bands(
+    point: npt.NDArray[Any], draws: npt.NDArray[Any], level: float, over: npt.NDArray[Any]
+) -> tuple[npt.NDArray[Any], npt.NDArray[Any]]:
+    """Intervals that hold together, at the given level, for every element in ``over``.
+
+    The half width is a quantile of the largest standardised deviation over those elements."""
+    usable = np.isfinite(point) & np.isfinite(draws).all(axis=0)
+    spread = np.full(len(point), np.nan)
+    spread[usable] = draws[:, usable].std(axis=0)
+    usable &= spread > 0
+    counted = usable & over
+    if not counted.any():
+        return np.full(len(point), np.nan), np.full(len(point), np.nan)
+    largest = (np.abs(draws[:, counted] - point[counted]) / spread[counted]).max(axis=1)
+    width = float(np.quantile(largest, level)) * spread
+    return np.where(usable, point - width, np.nan), np.where(usable, point + width, np.nan)
+
+
 def _history_frame(
     df: pd.DataFrame,
     metric: Metric,
@@ -146,21 +252,41 @@ def noise_check(
     level: float = 0.95,
     seed: int = 0,
     history: list[tuple[Any, Any]] | None = None,
+    searched: tuple[str, ...] | None = None,
 ) -> NoiseCheck:
     """Resample units within each side and give each segment's contribution an interval.
 
-    A segment whose interval contains zero is flagged as within sampling noise. With ``history``,
-    the current contribution is also ranked among the contributions of earlier period pairs."""
+    A segment whose interval contains zero is flagged as within sampling noise. ``searched`` names
+    the dimensions that a search went through to pick the segments. A segment picked for being
+    large looks significant too often, so the intervals then hold for every element of those
+    dimensions at once.
+
+    ``gap_to_rest`` compares the segment's current value with the value it would have had by
+    changing in the same proportion as the rest. When its interval contains zero the segment
+    moves with the rest, and the change is not special to it. It is empty for a segment with
+    fewer than 10 units on a side. With ``history``, the current contribution is also ranked
+    among the contributions of earlier period pairs."""
     if not 0 < level < 1:
         raise WhatChangedError("level must be between 0 and 1")
     if n_boot < 2:
         raise WhatChangedError("n_boot must be at least 2")
     if unit is not None and unit not in df.columns:
         raise WhatChangedError(f"unknown column {unit!r} for the unit")
-    params = {"n_boot": n_boot, "level": level, "seed": seed, "unit": unit}
+    params: dict[str, Any] = {"n_boot": n_boot, "level": level, "seed": seed, "unit": unit}
+    params["searched"] = list(searched) if searched else None
     if not segments:
         empty = pd.DataFrame(
-            columns=["segment", "contribution", "ci_low", "ci_high", "within_noise"]
+            columns=[
+                "segment",
+                "contribution",
+                "ci_low",
+                "ci_high",
+                "within_noise",
+                "gap_to_rest",
+                "gap_low",
+                "gap_high",
+                "moves_with_rest",
+            ]
         )
         return NoiseCheck(metric.name, unit, empty, None, params)
     rng = np.random.default_rng(seed)
@@ -218,6 +344,37 @@ def noise_check(
                 "units_current": units1,
             }
         )
+    keys = [tuple(sorted(seg.conditions, key=lambda c: c[0])) for seg in segments]
+    groups = {tuple(sorted(name for name, _ in key)) for key in keys}
+    if searched:
+        deepest = max(len(key) for key in keys)
+        for size in range(1, deepest + 1):
+            groups |= {tuple(sorted(c)) for c in combinations(searched, size)}
+    family = _family(
+        df,
+        metric,
+        split,
+        (baseline, current),
+        sorted(groups),
+        unit,
+        n_boot,
+        np.random.default_rng(seed),
+    )
+    places = [family.index.get(key) for key in keys]
+    over = np.full(len(family.index), searched is not None)
+    over[[p for p in places if p is not None]] = True
+    low_all, high_all = _bands(family.contribution, family.contribution_draws, level, over)
+    gap_low, gap_high = _bands(family.gap, family.gap_draws, level, over)
+    for row, place in zip(rows_out, places, strict=True):
+        if searched and place is not None:
+            low, high = float(low_all[place]), float(high_all[place])
+            row["ci_low"], row["ci_high"] = low, high
+            row["within_noise"] = not (low > 0.0 or high < 0.0)
+        tested = place is not None and bool(np.isfinite(gap_low[place]))
+        low, high = (float(gap_low[place]), float(gap_high[place])) if tested else (np.nan, np.nan)
+        row["gap_to_rest"] = float(family.gap[place]) if tested else np.nan
+        row["gap_low"], row["gap_high"] = low, high
+        row["moves_with_rest"] = bool(low <= 0.0 <= high) if tested else None
     sampling = pd.DataFrame(rows_out)
     past = None
     if history:

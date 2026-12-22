@@ -1,0 +1,176 @@
+{
+ "seeds": 100,
+ "first_seed": 200000,
+ "expectations": {
+  "C1": {
+   "passed": true,
+   "value": 0.045
+  },
+  "C2": {
+   "passed": true,
+   "value": 0.028333333333333332
+  },
+  "C3": {
+   "passed": true,
+   "value": 0.98
+  }
+ },
+ "table": [
+  {
+   "scenario": "null",
+   "effect": 0.1,
+   "noise": "low",
+   "runs": 300,
+   "named": 0.9033333333333333,
+   "kept_before": 0.29333333333333333,
+   "kept": 0.04,
+   "kept_and_differs": 0.023333333333333334,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "null",
+   "effect": 0.1,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.9166666666666666,
+   "kept_before": 0.5233333333333333,
+   "kept": 0.05,
+   "kept_and_differs": 0.03,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "uniform",
+   "effect": 0.02,
+   "noise": "low",
+   "runs": 300,
+   "named": 0.8133333333333334,
+   "kept_before": 0.36,
+   "kept": 0.06666666666666667,
+   "kept_and_differs": 0.03333333333333333,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "uniform",
+   "effect": 0.02,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.9066666666666666,
+   "kept_before": 0.5166666666666667,
+   "kept": 0.06,
+   "kept_and_differs": 0.03666666666666667,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "uniform",
+   "effect": 0.1,
+   "noise": "low",
+   "runs": 300,
+   "named": 0.49333333333333335,
+   "kept_before": 0.49333333333333335,
+   "kept": 0.47,
+   "kept_and_differs": 0.013333333333333334,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "uniform",
+   "effect": 0.1,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.8533333333333334,
+   "kept_before": 0.5266666666666666,
+   "kept": 0.08,
+   "kept_and_differs": 0.03,
+   "planted_before": 0.0,
+   "planted_kept": 0.0,
+   "planted_kept_and_differs": 0.0
+  },
+  {
+   "scenario": "one_element",
+   "effect": 0.1,
+   "noise": "low",
+   "runs": 300,
+   "named": 1.0,
+   "kept_before": 1.0,
+   "kept": 0.9966666666666667,
+   "kept_and_differs": 0.98,
+   "planted_before": 0.9833333333333333,
+   "planted_kept": 0.9833333333333333,
+   "planted_kept_and_differs": 0.98
+  },
+  {
+   "scenario": "one_element",
+   "effect": 0.1,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.9266666666666666,
+   "kept_before": 0.7666666666666667,
+   "kept": 0.5066666666666667,
+   "kept_and_differs": 0.44666666666666666,
+   "planted_before": 0.55,
+   "planted_kept": 0.4666666666666667,
+   "planted_kept_and_differs": 0.4166666666666667
+  },
+  {
+   "scenario": "two_elements",
+   "effect": 0.1,
+   "noise": "low",
+   "runs": 300,
+   "named": 0.9933333333333333,
+   "kept_before": 0.9933333333333333,
+   "kept": 0.9866666666666667,
+   "kept_and_differs": 0.8466666666666667,
+   "planted_before": 0.8833333333333333,
+   "planted_kept": 0.8833333333333333,
+   "planted_kept_and_differs": 0.84
+  },
+  {
+   "scenario": "two_elements",
+   "effect": 0.1,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.8833333333333333,
+   "kept_before": 0.6333333333333333,
+   "kept": 0.18,
+   "kept_and_differs": 0.1,
+   "planted_before": 0.32,
+   "planted_kept": 0.12666666666666668,
+   "planted_kept_and_differs": 0.06666666666666667
+  },
+  {
+   "scenario": "mix_shift",
+   "effect": 0.1,
+   "noise": "low",
+   "runs": 300,
+   "named": 1.0,
+   "kept_before": 1.0,
+   "kept": 0.9966666666666667,
+   "kept_and_differs": 0.11,
+   "planted_before": 1.0,
+   "planted_kept": 0.9966666666666667,
+   "planted_kept_and_differs": 0.11
+  },
+  {
+   "scenario": "mix_shift",
+   "effect": 0.1,
+   "noise": "high",
+   "runs": 300,
+   "named": 0.95,
+   "kept_before": 0.4866666666666667,
+   "kept": 0.1,
+   "kept_and_differs": 0.013333333333333334,
+   "planted_before": 0.38,
+   "planted_kept": 0.08,
+   "planted_kept_and_differs": 0.0
+  }
+ ]
+}
