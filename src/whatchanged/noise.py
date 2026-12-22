@@ -135,7 +135,10 @@ def _family(
     rng: np.random.Generator,
 ) -> _Family:
     """Bootstrap every combination of values of the dimensions in ``groups`` at once."""
-    rows = df[df[split].isin(sides)].reset_index(drop=True)
+    inside = df[split].isin(sides)
+    if unit is not None:
+        inside &= df[unit].notna()  # a row without a unit cannot be resampled
+    rows = df[inside].reset_index(drop=True)
     index: dict[tuple[tuple[str, Any], ...], int] = {}
     codes = []
     for group in groups:
@@ -152,9 +155,7 @@ def _family(
     for value in sides:
         here = (rows[split] == value).to_numpy()
         num, den = _parts(rows[here], metric)
-        units = (
-            np.arange(here.sum()) if unit is None else pd.factorize(rows.loc[here, unit].array)[0]
-        )
+        units = np.arange(here.sum()) if unit is None else pd.factorize(rows.loc[here, unit])[0]
         n_units = int(units.max()) + 1
         element = np.concatenate([c[here] for c in codes])
         keep = element >= 0
@@ -166,6 +167,7 @@ def _family(
         totals = np.empty((n_boot + 1, 2))
         parts = np.empty((n_boot + 1, 2, size))
         probabilities = np.full(n_units, 1.0 / n_units)
+        count: npt.NDArray[Any]
         for b in range(n_boot + 1):
             if b == 0:  # the first row is the data itself
                 count = np.ones(n_units)
@@ -365,8 +367,9 @@ def noise_check(
     gap_low, gap_high = _bands(family.gap, family.gap_draws, level, over)
     for row, place in zip(rows_out, places, strict=True):
         if searched and place is not None:
-            row["ci_low"], row["ci_high"] = float(low_all[place]), float(high_all[place])
-            row["within_noise"] = not (row["ci_low"] > 0.0 or row["ci_high"] < 0.0)
+            low, high = float(low_all[place]), float(high_all[place])
+            row["ci_low"], row["ci_high"] = low, high
+            row["within_noise"] = not (low > 0.0 or high < 0.0)
         tested = place is not None and bool(np.isfinite(gap_low[place]))
         low, high = (float(gap_low[place]), float(gap_high[place])) if tested else (np.nan, np.nan)
         row["gap_to_rest"] = float(family.gap[place]) if tested else np.nan

@@ -71,6 +71,20 @@ def test_a_tiny_or_unknown_segment_has_no_gap():
     assert all(value is None for value in rows["moves_with_rest"])
 
 
+def test_rows_without_a_unit_are_left_out():
+    p, c = comparison("null", rows=4000)
+    full = p.table.copy()
+    p.table["unit"] = p.table["unit"].astype(object)
+    p.table.loc[p.table.index[::7], "unit"] = None
+    kept = full.loc[p.table["unit"].notna()]
+    segments = [Segment((("d0", "v1"),), 0.0, 0.0)]
+    without = compare(kept, p.metric, p.split, p.baseline, p.current, p.dimensions)
+    columns = ["gap_to_rest", "gap_low", "gap_high"]
+    a = c.noise(unit="unit", segments=segments, n_boot=50, searched=True).sampling[columns]
+    b = without.noise(unit="unit", segments=segments, n_boot=50, searched=True).sampling[columns]
+    pd.testing.assert_frame_equal(a, b)
+
+
 def test_the_result_is_valid_json_without_nan():
     _, c = comparison("null", rows=4000)
     check = c.noise(segments=[Segment((("d0", "nope"),), 0.0, 0.0)], n_boot=20)
