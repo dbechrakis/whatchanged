@@ -19,4 +19,4 @@ The gap is -7.023 percentage points. Category mix contributes +0.273 and subcate
 
 In words: Central sells a slightly better mix of products than West, and earns a much lower margin on the same products. That is where the gap sits. It does not say why Central's margins are lower. In this dataset the recorded discount explains most of the variance in line margin, so the within-product part is close to a restatement of heavier discounting.
 
-The case uses the Superstore table only. A case on public flight data is left for a later version.
+The case uses the Superstore table only. [A second case](flights.md) uses public flight data.

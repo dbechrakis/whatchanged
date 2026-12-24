@@ -104,7 +104,7 @@ def test_a_reduced_rerun_agrees_with_the_committed_results():
 
 
 def test_the_readme_reports_the_results_file():
-    readme = (ROOT / "README.md").read_text()
+    page = (ROOT / "docs" / "benchmark.md").read_text()
     table = pd.DataFrame(RESULTS["table"])
     means = table.groupby("scenario")[["named", "kept_before", "kept"]].mean()
     high = table[(table["scenario"] == "one_element") & (table["noise"] == "high")].iloc[0]
@@ -117,8 +117,8 @@ def test_the_readme_reports_the_results_file():
         f"in {high['planted_kept']:.1%} of runs instead of {high['planted_before']:.1%}",
     ]
     for text in wanted:
-        assert text in readme, text
+        assert text in page, text
     for name, item in e.items():
-        row = next(line for line in readme.splitlines() if line.startswith(f"| {name}."))
+        row = next(line for line in page.splitlines() if line.startswith(f"| {name}."))
         assert ("passed" if item["passed"] else "failed") in row
     assert RESULTS["seeds"] == 100 and set(table["runs"]) == {300}

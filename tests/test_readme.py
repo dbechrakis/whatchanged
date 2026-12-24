@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text()
+BENCHMARK = (ROOT / "docs" / "benchmark.md").read_text()
 RESULTS = json.loads((ROOT / "benchmarks" / "results.json").read_text())
 
 
@@ -17,9 +18,18 @@ def test_the_five_minute_start_runs_unchanged(capsys):
     exec(compile(start, "README start", "exec"), namespace)
     out = capsys.readouterr().out
     assert "profit/sales" in out and "cause" not in out.lower()
+    assert re.search(r"rose from [\d.]+ to [\d.]+", out).group() in README
 
 
-def test_the_numbers_in_where_it_fails_match_the_results_file():
+def test_the_readme_says_how_the_benchmark_went():
+    passed = sum(item["passed"] for item in RESULTS["expectations"].values())
+    total = len(RESULTS["expectations"])
+    assert f"{passed} of {total} expectations passed and {total - passed} failed" in README
+    named = RESULTS["expectations"]["B4"]["values"]["adtributor_named_a_segment"]
+    assert f"names a segment in {named:.1%} of runs" in README
+
+
+def test_the_numbers_in_the_benchmark_page_match_the_results_file():
     e = RESULTS["expectations"]
     table = RESULTS["table"]
 
@@ -41,9 +51,9 @@ def test_the_numbers_in_where_it_fails_match_the_results_file():
         f"on any scenario is {max(e['B6']['values'].values()):.2f}",
     ]
     for text in wanted:
-        assert text in README, text
+        assert text in BENCHMARK, text
     for name, item in e.items():
-        row = next(line for line in README.splitlines() if line.startswith(f"| {name}."))
+        row = next(line for line in BENCHMARK.splitlines() if line.startswith(f"| {name}."))
         assert ("passed" if item["passed"] else "failed") in row
 
 

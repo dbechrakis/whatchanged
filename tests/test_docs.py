@@ -46,4 +46,5 @@ def test_the_benchmark_page_matches_the_results_file():
     results = json.loads((ROOT / "benchmarks" / "results.json").read_text())
     page = (ROOT / "docs" / "benchmark.md").read_text()
     for name, item in results["expectations"].items():
-        assert f"| {name} | {'passed' if item['passed'] else 'failed'} |" in page
+        row = next(line for line in page.splitlines() if line.startswith(f"| {name}. "))
+        assert row.split(" | ")[1] == ("passed" if item["passed"] else "failed"), row

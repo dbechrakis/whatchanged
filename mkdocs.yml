@@ -12,6 +12,7 @@ nav:
   - Benchmark: benchmark.md
   - A worked case: case-study.md
   - A second case, flights: flights.md
+  - DuckDB, method and limits: more.md
 plugins:
   - search
   - mkdocstrings:
