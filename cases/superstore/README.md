@@ -1,53 +1,57 @@
-# Superstore Profitability
+# Superstore: why does one region earn half the margin of another?
 
-[![Evidence checks](https://github.com/dbechrakis/superstore-shipping-region-analysis/actions/workflows/evidence.yml/badge.svg)](https://github.com/dbechrakis/superstore-shipping-region-analysis/actions/workflows/evidence.yml)
+**Central earns 7.92% on its sales. West earns 14.94%.** This case takes that 7.02-point gap apart with [`whatchanged`](../../README.md), in SQL, Python and Power BI.
 
-**Why does the Central region earn about half the margin of the West?** A business case in SQL, Python and Power BI that splits the gap into parts that add up exactly, and tests the obvious suspect, shipping.
+**[Open the explorer](https://dbechrakis.github.io/whatchanged/explorer/)** · [The code](analyse.py) · [SQL](sql/README.md) · [Power BI](power-bi/README.md)
 
-**[Open the live Profitability Explorer](https://dbechrakis.github.io/superstore-shipping-region-analysis/)** · [SQL case](sql/README.md) · [Power BI](docs/power-bi-report.md) · [Method](docs/margin-driver-method.md)
+[![Share of sales and margin in each discount band, for the four regions](discounts.png)](https://dbechrakis.github.io/whatchanged/explorer/)
 
-[![The Profitability Explorer: sales, profit and margin with filters for year, region and category](docs/page.png)](https://dbechrakis.github.io/superstore-shipping-region-analysis/)
+## The answer: how deep it discounts, not what it sells
 
-## The answer
+The same gap, asked in three ways. Each split adds up to −7.02 points, apart from rounding.
 
-Central's margin is **7.92%** against West's **14.94%**, a gap of **7.02 points**.
+| Is it... | What the split says | Points |
+|---|---|---:|
+| **the products?** | Central sells a slightly better mix | +0.72 |
+| | It earns less on the same products | **−7.75** |
+| **the shipping?** | A different mix of shipping modes | −0.11 |
+| | It earns less within the same mode | −6.91 |
+| **the discounts?** | More of its sales are at deeper discounts | **−5.45** |
+| | It sells at 30% to 49% off, which West never does | **−2.31** |
+| | The margin at the same discount level | +0.75 |
 
-| Where the gap comes from | Central minus West (pp) |
-|---|---:|
-| Category mix | +0.27 |
-| Product mix within categories | +0.45 |
-| Lower margin on the same products | **−7.75** |
-| **Total** | **−7.02** |
+- **At the same discount level, the two regions earn about the same.** The +0.75 is small and within noise.
+- **Discounts of 30% or more are 25.8% of Central's sales,** against 2.4% of West's.
+- **Where to look first:** Binders, Furnishings, Appliances and Tables.
+- **It rests on few lines.** Without the ten worst lines of each region, the gap is 4.37 points.
 
-- **It is deep discounting.** Lines discounted 30% or more are **25.8%** of Central's sales against 2.4% of West's. On undiscounted sales Central earns more.
-- **It is not the product mix.** Mix slightly helps Central.
-- **It is not shipping.** It explains just −0.11 points, and dispatch times are similar.
-- **Where to start:** Binders, Furnishings, Appliances and Tables carry most of the gap.
+## Where the search fell short
 
-> **A note on the data.** This is Tableau's demonstration dataset, not a real company, and its profit follows discount almost mechanically. The method transfers to real data. The conclusions are a worked example.
+The automatic search put two products first, Appliances and Binders, and the discount second. Checked for noise, only Appliances holds: Binders could be chance. So the search gave a place to look, and the discount answer came from asking about it directly.
+
+> **The data is Tableau's demonstration dataset, not a real company.** Product and discount fix 95.6% of the variation in margin, almost by formula. So the method carries over to real data, and the conclusion is a worked example.
 
 ## What is inside
 
 | Part | What it is |
 |---|---|
-| [Live explorer](https://dbechrakis.github.io/superstore-shipping-region-analysis/) | Filters by year, region and category, downloadable table |
-| [SQL case](sql/README.md) | Six queries: reconciliation, window functions, cohorts, and repeat purchase (22.9% bought again within 90 days) |
-| [Margin-driver method](docs/margin-driver-method.md) | The decomposition, its checks and limits |
-| [Power BI dashboard](dashboard/Superstore_Sales.pbix) | DAX measures and a date table, with a [map of the report](docs/power-bi-report.md) |
-| [Python notebook](notebooks/Superstore_Shipping_Regional_Analysis.ipynb) | Reproducible metrics |
+| [`analyse.py`](analyse.py) | The whole analysis, about 150 lines. Writes [`results.json`](results.json) |
+| [Explorer](https://dbechrakis.github.io/whatchanged/explorer/) | Filters by year, region and category |
+| [`sql/`](sql/README.md) | Six queries on customers: 22.9% bought again within 90 days |
+| [`power-bi/`](power-bi/README.md) | The original dashboard, with DAX measures and a date table |
 
 ## Run it
 
 ```bash
-python -m scripts.build_margin_drivers
-python ci/verify_evidence.py
-python -m unittest discover -s tests -v
+pip install -e ".[dev]"
+python cases/superstore/analyse.py
+python -m pytest cases/superstore
 ```
 
-## My part
+The tests check the numbers on this page against the source file.
 
-A group Data Visualization project at The American College of Greece, with Alexandros Douvlidis and Fotios Fotakis. I added the SQL case, the Python companion, the margin decomposition, the live explorer and the automated evidence checks.
+## Credit and rights
 
-**Go deeper:** [Full write-up](DETAILS.md) · [Validation](VALIDATION.md) · [Evidence map](docs/evidence-map.md)
+The Power BI dashboard is group work from a Data Visualization course at The American College of Greece, with Alexandros Douvlidis and Fotios Fotakis. I added the analysis, the SQL and the explorer later.
 
-Built by [Dimitris Bechrakis](https://github.com/dbechrakis) · MIT for code, see [LICENSING.md](LICENSING.md)
+The MIT License covers the code. It does not cover the dataset or the group's dashboard. This study had [its own repository](https://github.com/dbechrakis/superstore-shipping-region-analysis), which keeps the group report and the earlier versions.

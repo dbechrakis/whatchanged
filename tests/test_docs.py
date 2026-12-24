@@ -19,6 +19,7 @@ def test_the_documentation_code_blocks_run(monkeypatch, capsys):
             exec(compile(block, page, "exec"), namespace)
     out = capsys.readouterr().out
     assert "-7.747" in out and "0.273" in out and "0.451" in out
+    assert "-5.454" in out and "-2.314" in out and "0.745" in out
 
 
 def test_the_case_study_numbers_are_the_ones_in_the_text():

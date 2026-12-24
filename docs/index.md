@@ -35,4 +35,4 @@ The table is synthetic, with a change planted in one element. With your own tabl
 - [The three kinds of answer](answers.md) says what each result can and cannot claim.
 - [Reference](api.md) lists every function.
 - [Benchmark](benchmark.md) shows where the search fails.
-- [A worked case](case-study.md) decomposes a real margin gap.
+- [A worked case](case-study.md) takes a margin gap apart. Its [explorer](explorer/index.html) lets you filter the same data.

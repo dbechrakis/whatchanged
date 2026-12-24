@@ -40,6 +40,9 @@ path = "src/whatchanged/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/whatchanged"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["/cases", "/docs/explorer"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

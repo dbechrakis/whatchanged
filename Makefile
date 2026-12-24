@@ -15,6 +15,7 @@ types:
 
 test:
 	$(PY) -m pytest
+	$(PY) -m pytest cases/superstore
 
 check: lint types test
 

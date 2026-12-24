@@ -4,11 +4,23 @@
 
 **A number moved. Which part of the business moved it?** A Python package that compares two sides of a table, such as two months, two regions or the two arms of a test. It says where the change sits, how sure the answer is, and which kind of answer you are reading.
 
-**[Documentation](https://dbechrakis.github.io/whatchanged/)** · [A worked case](https://dbechrakis.github.io/whatchanged/case-study/) · [Where it fails](https://dbechrakis.github.io/whatchanged/benchmark/)
+**[Open the example](https://dbechrakis.github.io/whatchanged/explorer/)** · [The Superstore case](cases/superstore/README.md) · [Documentation](https://dbechrakis.github.io/whatchanged/) · [Where it fails](https://dbechrakis.github.io/whatchanged/benchmark/)
 
 ```bash
 pip install git+https://github.com/dbechrakis/whatchanged
 ```
+
+## See it work
+
+**Central earns 7.92% on sales, West 14.94%. Why?** The package split the gap three ways:
+
+- **Not the products:** Central's mix is slightly better.
+- **Not the shipping:** it explains −0.11 of the −7.02 points.
+- **The discounts.** Discounts of 30% or more are 25.8% of Central's sales and 2.4% of West's. At the same discount level, the two earn about the same.
+
+[![Share of sales and margin in each discount band, for the four regions](cases/superstore/discounts.png)](https://dbechrakis.github.io/whatchanged/explorer/)
+
+[Read the case](cases/superstore/README.md), with SQL and a Power BI dashboard. The data is Tableau's demonstration dataset.
 
 ## Five-minute start
 
@@ -64,6 +76,6 @@ So treat `explain` as a place to look, and check it with `noise()`. Every number
 - **It checks sampling noise only,** not seasonality, data errors or changed definitions.
 - **Dimensions with thousands of values are slow** and not benchmarked.
 
-**Go deeper:** [The three kinds of answer](docs/answers.md) · [Flights case](docs/flights.md) · [Reference](https://dbechrakis.github.io/whatchanged/api/) · [Working from DuckDB](docs/more.md#duckdb) · [Method and other tools](docs/more.md#method) · [Changelog](CHANGELOG.md)
+**Go deeper:** [The three kinds of answer](docs/answers.md) · [Second case, flights](docs/flights.md) · [Reference](https://dbechrakis.github.io/whatchanged/api/) · [Working from DuckDB](docs/more.md#duckdb) · [Method and other tools](docs/more.md#method) · [Changelog](CHANGELOG.md)
 
-Built by [Dimitris Bechrakis](https://github.com/dbechrakis) · MIT License
+Built by [Dimitris Bechrakis](https://github.com/dbechrakis) · MIT License, except the [Superstore data and dashboard](cases/superstore/README.md#credit-and-rights)

@@ -12,7 +12,7 @@ result = wc.compare(
 
 ## Method
 
-The decomposition generalises the mix and rate accounting of [`superstore-shipping-region-analysis`](https://github.com/dbechrakis/superstore-shipping-region-analysis). The search follows Bhagwan, Mahajan, Vemuri and Reddy, "Adtributor: Revenue Debugging in Advertising Systems", NSDI 2014. See [the notes on the paper](https://github.com/dbechrakis/whatchanged/blob/main/docs/adtributor-notes.md).
+The decomposition generalises the mix and rate accounting of [the Superstore case](https://github.com/dbechrakis/whatchanged/tree/main/cases/superstore). The search follows Bhagwan, Mahajan, Vemuri and Reddy, "Adtributor: Revenue Debugging in Advertising Systems", NSDI 2014. See [the notes on the paper](https://github.com/dbechrakis/whatchanged/blob/main/docs/adtributor-notes.md).
 
 ## Compared with other tools
 

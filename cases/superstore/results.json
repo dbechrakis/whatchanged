@@ -1,0 +1,104 @@
+{
+  "margin_pct": {
+    "West": 14.944831420727201,
+    "Central": 7.921628591177566
+  },
+  "gap_pp": -7.023202829549636,
+  "by_product": {
+    "mix:category": 0.27296113663580907,
+    "mix:subcategory": 0.4512562800887803,
+    "rate": -7.747420246274231
+  },
+  "by_discount": {
+    "mix:discount_band": -5.454272683152853,
+    "rate": 0.7450986276275218,
+    "entered": -2.3140287740243037
+  },
+  "by_ship_mode": {
+    "mix:ship_mode": -0.1082815357114986,
+    "rate": -6.914921293838142
+  },
+  "products_behind": {
+    "Binders": -2.904712785773801,
+    "Furnishings": -1.8289825497605134,
+    "Appliances": -1.7076984082424522,
+    "Tables": -1.0529155911770232
+  },
+  "bands": [
+    {
+      "region": "Central",
+      "band": "No discount",
+      "sales_share_pct": 48.50983420571761,
+      "margin_pct": 31.30793350986039
+    },
+    {
+      "region": "Central",
+      "band": "Under 30%",
+      "sales_share_pct": 25.72723248227154,
+      "margin_pct": 12.386628957639475
+    },
+    {
+      "region": "Central",
+      "band": "30% to 49%",
+      "sales_share_pct": 19.74602872130384,
+      "margin_pct": -11.718957805058368
+    },
+    {
+      "region": "Central",
+      "band": "50% or more",
+      "sales_share_pct": 6.01690459070701,
+      "margin_pct": -135.2606806311297
+    },
+    {
+      "region": "West",
+      "band": "No discount",
+      "sales_share_pct": 39.5656536198818,
+      "margin_pct": 26.653210670178282
+    },
+    {
+      "region": "West",
+      "band": "Under 30%",
+      "sales_share_pct": 58.08429094970772,
+      "margin_pct": 11.3745788188525
+    },
+    {
+      "region": "West",
+      "band": "30% to 49%",
+      "sales_share_pct": 0.0,
+      "margin_pct": null
+    },
+    {
+      "region": "West",
+      "band": "50% or more",
+      "sales_share_pct": 2.3500554304104835,
+      "margin_pct": -93.93519057009813
+    }
+  ],
+  "search": [
+    {
+      "segment": "subcategory = Appliances",
+      "contribution_pp": -1.3780418067172202,
+      "low_pp": -2.3999228456234514,
+      "high_pp": -0.35616076781098893,
+      "within_noise": false
+    },
+    {
+      "segment": "subcategory = Binders",
+      "contribution_pp": -2.3793718771085133,
+      "low_pp": -6.278680140892706,
+      "high_pp": 1.5199363866756805,
+      "within_noise": true
+    }
+  ],
+  "search_ranks": [
+    "subcategory",
+    "discount_band",
+    "segment"
+  ],
+  "days_to_ship": {
+    "Central": 4.008510638297873,
+    "West": 3.930477963997517
+  },
+  "variance_fixed_by_discount_and_product": 0.955980371884039,
+  "gap_without_ten_worst_lines_pp": -4.36768212362392
+}

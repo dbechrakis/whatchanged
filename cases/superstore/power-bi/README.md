@@ -1,8 +1,8 @@
 # Power BI report map
 
-What the archived [`Superstore_Sales.pbix`](../dashboard/Superstore_Sales.pbix) contains, read directly from its `Report/Layout` definition so the report can be reviewed without Power BI Desktop. Text boxes and decorative shapes are omitted. Each page is 1280 × 720.
+What the archived [`Superstore_Sales.pbix`](Superstore_Sales.pbix) contains, read directly from its `Report/Layout` definition so the report can be reviewed without Power BI Desktop. Text boxes and decorative shapes are omitted. Each page is 1280 × 720.
 
-The report is an archived group deliverable and was not recalculated; the [Python and SQL outputs](../outputs/) are the current reference for figures.
+The report is group work with Alexandros Douvlidis and Fotios Fotakis, kept as it was handed in. The [analysis](../README.md) is the current reference for figures.
 
 ## Intro
 

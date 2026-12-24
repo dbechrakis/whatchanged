@@ -11,6 +11,7 @@ nav:
   - Reference: api.md
   - Benchmark: benchmark.md
   - A worked case: case-study.md
+  - Superstore explorer: explorer/index.html
   - A second case, flights: flights.md
   - DuckDB, method and limits: more.md
 plugins:

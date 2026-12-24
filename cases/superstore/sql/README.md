@@ -7,12 +7,11 @@ This case runs directly over the same committed Superstore CSV as the profitabil
 ## Reproduce
 
 ```bash
-python -m sql.run_analysis
-python -m unittest discover -s tests -v
-python ci/verify_evidence.py
+python cases/superstore/sql/run_analysis.py
+python -m pytest cases/superstore
 ```
 
-No service, credentials or generated database download is needed. The loader uses an in-memory database; calculations live in the `.sql` files. To inspect an earlier snapshot, use `python -m sql.run_analysis --as-of 2016-12-31 --output /tmp/superstore-2016`.
+No service, credentials or generated database download is needed. The loader uses an in-memory database; calculations live in the `.sql` files. To inspect an earlier snapshot, use `python cases/superstore/sql/run_analysis.py --as-of 2016-12-31 --output /tmp/superstore-2016`.
 
 ## Grain and contracts
 
@@ -49,7 +48,7 @@ The source contains **9,994 lines, 5,009 orders and 793 observed customers**. Wi
 
 **Next investigation:** inspect the South cohort mix, seasonality and sample coverage before proposing a retention intervention. These descriptive differences do not demonstrate a regional effect or a profitable campaign. The highest-sales customer also has negative recorded profit, so a sales-only targeting rule would need an economics check.
 
-The [committed exports](../outputs/sql) and [manifest](../outputs/sql/manifest.json) record source/query hashes and the analysis cutoff. CI regenerates the CSVs and checks them against the committed evidence.
+The [committed exports](outputs) and [manifest](outputs/manifest.json) record source/query hashes and the analysis cutoff. CI regenerates the CSVs and checks them against the committed evidence.
 
 ## Interpretation boundaries
 
@@ -60,7 +59,3 @@ The [committed exports](../outputs/sql) and [manifest](../outputs/sql/manifest.j
 - First-order region/segment remain fixed for the repeat comparison. Switching location later does not reassign the original cohort.
 - Superstore is a sample snapshot. No recorded purchase does not prove inactivity in the full business. Full-window observed sales are not predicted lifetime value.
 - No sessions, visitors or randomized assignments are supplied. This case does not fabricate a conversion funnel or an A/B test.
-
-## Interview exercise
-
-Write an additional query returning first-order regions with at least 100 eligible customers, ranked by their 90-day repeat rate. Use a CTE and `DENSE_RANK`; keep the denominator restricted to full 90-day windows. Explain why removing the eligibility condition changes the question. Keep your query separate until it has been reviewed against query 04.

@@ -1,8 +1,8 @@
 {
   "source_sha256": "58fb59c63089e564d835e4aabe19d371757de1137a5bf1888243ae386c4b7a97",
-  "sqlite_version": "3.53.1",
+  "sqlite_version": "3.45.1",
   "schema_sha256": "580ad1acc05de4faad7c7ef400cdcc3fb0098b90f0e4150a37d43ae19b4a658b",
-  "runner_sha256": "56ce4c249f7d771a1d8c3f90b1a54a6da20c6db3a13f3552df175d9ae1844b49",
+  "runner_sha256": "4b8c6644c172ae9a3c2e9936bca385ca3700c0ba685eb9754cbdea5c3afe3f39",
   "scope": {
     "orders": 5009,
     "customers": 793,
