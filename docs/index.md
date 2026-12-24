@@ -2,6 +2,8 @@
 
 Point it at a table with two sides and ask what changed. It tells you where the change sits, how sure the answer is, and which kind of answer you are reading.
 
+**[See an example](explorer/index.html)**: why does one region earn half the margin of another? [How the package answers it](case-study.md).
+
 ## Five-minute start
 
 ```bash
